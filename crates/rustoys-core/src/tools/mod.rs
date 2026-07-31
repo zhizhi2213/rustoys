@@ -2,6 +2,7 @@
 pub mod base64_text;
 pub mod case_convert;
 pub mod cron_parse;
+pub mod html_entity;
 pub mod json_format;
 pub mod json_yaml;
 pub mod number_base;
