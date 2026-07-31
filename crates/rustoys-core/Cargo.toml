@@ -11,9 +11,11 @@ cron = "0.15"
 flate2 = "1"
 heck = "0.5"
 html-escape = "0.2"
+image = { version = "0.25", default-features = false, features = ["png"] }
 lipsum = "0.9"
 md-5 = "0.10"
 percent-encoding = "2"
+qrcode = "0.14"
 quick-xml = "0.38"
 rand = "0.9"
 serde = { version = "1", features = ["derive"] }

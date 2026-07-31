@@ -84,6 +84,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::uuid_gen::UuidGen,
     &crate::tools::lorem::Lorem,
     &crate::tools::password::Password,
+    &crate::tools::qr_code::QrCodeGen,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
@@ -110,7 +111,7 @@ mod tests {
         const INPUT_TOOLS: &[&str] = &[
             "json-format", "json-yaml", "timestamp", "number-base", "cron-parse",
             "case-convert", "sql-format", "xml-format", "base64-text", "url-codec",
-            "html-entity", "jwt-decode", "gzip", "hash",
+            "html-entity", "jwt-decode", "gzip", "hash", "qrcode",
         ];
         for id in INPUT_TOOLS {
             assert!(find_tool(id).unwrap().meta().requires_input, "{id} 应为 requires_input=true");
