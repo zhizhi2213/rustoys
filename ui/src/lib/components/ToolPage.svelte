@@ -3,8 +3,8 @@
   import { invoke } from "@tauri-apps/api/core";
   import { appState, persist } from "../state.svelte";
   import { TOOL_OPTIONS, defaultOptions, type OptionValue } from "../toolOptions";
-  import { debounce, type ToolMeta } from "../utils";
   import TimestampNow from "./TimestampNow.svelte";
+  import { debounce, isImageOutput, type ToolMeta } from "../utils";
 
   let { tool }: { tool: ToolMeta } = $props();
 
@@ -21,12 +21,12 @@
   const specs = $derived(TOOL_OPTIONS[tool.id] ?? []);
 
   onMount(() => {
-    if (input.trim()) run();
+    if (!tool.requiresInput || input.trim()) run();
   });
 
   async function run() {
     error = "";
-    if (!input.trim()) {
+    if (tool.requiresInput && !input.trim()) {
       output = "";
       return;
     }
@@ -61,7 +61,7 @@
   <TimestampNow />
 {/if}
 
-{#if specs.length > 0}
+{#if specs.length > 0 || !tool.requiresInput}
   <div class="options">
     {#each specs as spec (spec.key)}
       {#if spec.type === "checkbox"}
@@ -69,14 +69,45 @@
           <input type="checkbox" bind:checked={options[spec.key] as boolean} onchange={run} />
           {spec.label}
         </label>
+      {:else if spec.type === "select"}
+        <label>
+          {spec.label}
+          <select bind:value={options[spec.key]} onchange={run}>
+            {#each spec.choices as c (c.value)}
+              <option value={c.value}>{c.label}</option>
+            {/each}
+          </select>
+        </label>
+      {:else if spec.type === "number"}
+        <label>
+          {spec.label}
+          <input
+            type="number"
+            min={spec.min}
+            max={spec.max}
+            bind:value={options[spec.key] as number}
+            onchange={run}
+          />
+        </label>
       {/if}
     {/each}
+    {#if !tool.requiresInput}
+      <button type="button" class="regen" onclick={run}>重新生成</button>
+    {/if}
   </div>
 {/if}
 
 <div class="panes">
-  <textarea bind:value={input} oninput={onInput} placeholder="输入"></textarea>
-  <textarea readonly value={output} placeholder="输出"></textarea>
+  {#if tool.requiresInput}
+    <textarea bind:value={input} oninput={onInput} placeholder="输入"></textarea>
+  {/if}
+  {#if isImageOutput(output)}
+    <div class="image-output">
+      <img src={output} alt="生成结果" />
+    </div>
+  {:else}
+    <textarea readonly value={output} placeholder="输出"></textarea>
+  {/if}
 </div>
 {#if error}<p class="error">{error}</p>{/if}
 
@@ -86,9 +117,31 @@
   }
   .options {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 16px;
     margin-bottom: 12px;
     font-size: 13px;
+  }
+  .options select,
+  .options input[type="number"] {
+    margin-left: 4px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 13px;
+  }
+  .options input[type="number"] {
+    width: 64px;
+  }
+  .regen {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 13px;
+    cursor: pointer;
   }
   .panes {
     display: flex;
@@ -105,6 +158,21 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: transparent;
+  }
+  .image-output {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: auto;
+  }
+  .image-output img {
+    image-rendering: pixelated;
+    background: #fff;
+    padding: 8px;
+    border-radius: 4px;
   }
   .error {
     color: var(--error);
