@@ -17,20 +17,21 @@ pub async fn invoke_tool(tool_id: String, input: ToolInput) -> Result<ToolOutput
     tool.run(input)
 }
 
-pub fn settings_path(app: &AppHandle) -> PathBuf {
-    app.path()
+pub fn settings_path(app: &AppHandle) -> Result<PathBuf, ToolError> {
+    Ok(app
+        .path()
         .app_config_dir()
-        .expect("app config dir unavailable")
-        .join("settings.json")
+        .map_err(|e| ToolError::Internal(format!("app config dir unavailable: {e}")))?
+        .join("settings.json"))
 }
 
 #[tauri::command]
-pub fn get_settings(app: AppHandle) -> Settings {
-    settings::load(&settings_path(&app))
+pub fn get_settings(app: AppHandle) -> Result<Settings, ToolError> {
+    Ok(settings::load(&settings_path(&app)?))
 }
 
 #[tauri::command]
 pub fn set_settings(app: AppHandle, settings: Settings) -> Result<(), ToolError> {
-    settings::save(&settings_path(&app), settings)
+    settings::save(&settings_path(&app)?, settings)
         .map_err(|e| ToolError::Internal(e.to_string()))
 }

@@ -29,5 +29,7 @@ pub fn save(path: &Path, settings: Settings) -> io::Result<()> {
         fs::create_dir_all(dir)?;
     }
     let json = serde_json::to_string_pretty(&settings).expect("settings serialize");
-    fs::write(path, json)
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, json)?;
+    fs::rename(&tmp, path)
 }
