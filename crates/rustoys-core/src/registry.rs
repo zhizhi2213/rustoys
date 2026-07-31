@@ -68,6 +68,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::json_format::JsonFormat,
     &crate::tools::json_yaml::JsonYaml,
     &crate::tools::timestamp::Timestamp,
+    &crate::tools::number_base::NumberBase,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
