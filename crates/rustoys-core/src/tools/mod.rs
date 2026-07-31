@@ -10,6 +10,7 @@ pub mod json_yaml;
 pub mod jwt_decode;
 pub mod lorem;
 pub mod number_base;
+pub mod password;
 pub mod sql_format;
 pub mod timestamp;
 pub mod url_codec;
