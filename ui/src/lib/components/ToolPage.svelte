@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { appState, persist } from "../state.svelte";
-  import { TOOL_OPTIONS, defaultOptions } from "../toolOptions";
+  import { TOOL_OPTIONS, defaultOptions, type OptionValue } from "../toolOptions";
   import { debounce, type ToolMeta } from "../utils";
   import TimestampNow from "./TimestampNow.svelte";
 
@@ -12,7 +12,7 @@
   // 因此初始化只需在创建时执行一次，不能用 $effect（会因读取
   // appState.inputs 在每次输入时重跑并重置 options）。
   // svelte-ignore state_referenced_locally -- 初始值即可，切换工具时组件重建
-  let options = $state<Record<string, boolean>>(defaultOptions(tool.id));
+  let options = $state<Record<string, OptionValue>>(defaultOptions(tool.id));
   // svelte-ignore state_referenced_locally -- 同上
   let input = $state(appState.inputs[tool.id] ?? "");
   let output = $state("");
@@ -66,7 +66,7 @@
     {#each specs as spec (spec.key)}
       {#if spec.type === "checkbox"}
         <label>
-          <input type="checkbox" bind:checked={options[spec.key]} onchange={run} />
+          <input type="checkbox" bind:checked={options[spec.key] as boolean} onchange={run} />
           {spec.label}
         </label>
       {/if}

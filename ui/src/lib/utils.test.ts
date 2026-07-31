@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { CATEGORY_LABELS, debounce, filterTools, formatTimestamp, groupByCategory, type ToolMeta } from "./utils";
+import { CATEGORY_LABELS, debounce, filterTools, formatTimestamp, groupByCategory, isImageOutput, type ToolMeta } from "./utils";
 
 const tools: ToolMeta[] = [
-  { id: "json-format", name: "JSON 格式化", category: "formatter", description: "格式化或压缩 JSON" },
-  { id: "base64-text", name: "Base64 文本", category: "codec", description: "Base64 编解码" },
+  { id: "json-format", name: "JSON 格式化", category: "formatter", description: "格式化或压缩 JSON", requiresInput: true },
+  { id: "base64-text", name: "Base64 文本", category: "codec", description: "Base64 编解码", requiresInput: true },
 ];
 
 describe("filterTools", () => {
@@ -54,5 +54,15 @@ describe("formatTimestamp", () => {
   });
   it("floors negative values toward minus infinity", () => {
     expect(formatTimestamp(-1500, "s")).toBe("-2");
+  });
+});
+
+describe("isImageOutput", () => {
+  it("detects image data URI", () => {
+    expect(isImageOutput("data:image/png;base64,AAAA")).toBe(true);
+  });
+  it("rejects plain text and non-image URIs", () => {
+    expect(isImageOutput("hello")).toBe(false);
+    expect(isImageOutput("data:text/plain;base64,AAAA")).toBe(false);
   });
 });

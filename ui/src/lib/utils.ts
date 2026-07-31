@@ -3,6 +3,7 @@ export interface ToolMeta {
   name: string;
   category: string;
   description: string;
+  requiresInput: boolean;
 }
 
 export function debounce<T extends (...args: never[]) => void>(
@@ -50,4 +51,8 @@ export function groupByCategory(tools: ToolMeta[]): [string, ToolMeta[]][] {
 
 export function formatTimestamp(ms: number, unit: "s" | "ms"): string {
   return unit === "s" ? String(Math.floor(ms / 1000)) : String(ms);
+}
+
+export function isImageOutput(text: string): boolean {
+  return text.startsWith("data:image/");
 }
