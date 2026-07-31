@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Sidebar from "./lib/components/Sidebar.svelte";
+  import ToolPage from "./lib/components/ToolPage.svelte";
   import { appState, loadTools } from "./lib/state.svelte";
 
   onMount(loadTools);
@@ -12,8 +13,9 @@
   <Sidebar />
   <section class="content">
     {#if selectedTool}
-      <h1>{selectedTool.name}</h1>
-      <p>{selectedTool.description}</p>
+      {#key selectedTool.id}
+        <ToolPage tool={selectedTool} />
+      {/key}
     {/if}
   </section>
 </div>
