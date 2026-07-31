@@ -34,3 +34,22 @@ fn wrong_option_type_is_invalid_input() {
     let err = run("select 1", json!({"uppercase": "yes"})).unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
 }
+
+#[test]
+fn rejects_unknown_option_key() {
+    let err = run("select 1", json!({"foo": true})).unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn garbage_input_returns_ok() {
+    let out = run("这不是 SQL ~~~ !!!", serde_json::Value::Null).unwrap();
+    assert!(!out.is_empty());
+}
+
+#[test]
+fn deeply_nested_parens_rejected() {
+    let input = "(".repeat(10_000);
+    let err = run(&input, serde_json::Value::Null).unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
