@@ -8,6 +8,7 @@ pub mod html_entity;
 pub mod json_format;
 pub mod json_yaml;
 pub mod jwt_decode;
+pub mod lorem;
 pub mod number_base;
 pub mod sql_format;
 pub mod timestamp;
