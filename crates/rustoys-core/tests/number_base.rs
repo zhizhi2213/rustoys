@@ -48,3 +48,33 @@ fn negative_is_invalid_input() {
     let err = run("-5").unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
 }
+
+#[test]
+fn u128_max_works() {
+    let out = run("340282366920938463463374607431768211455").unwrap();
+    assert!(out.contains("十进制: 340282366920938463463374607431768211455"));
+}
+
+#[test]
+fn overflow_is_invalid_input() {
+    let err = run("340282366920938463463374607431768211456").unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn bare_prefix_is_invalid_input() {
+    let err = run("0x").unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn surrounding_whitespace_trimmed() {
+    let out = run("  42  ").unwrap();
+    assert!(out.contains("十进制: 42"));
+}
+
+#[test]
+fn uppercase_prefix_accepted() {
+    let out = run("0XFF").unwrap();
+    assert!(out.contains("十进制: 255"));
+}
