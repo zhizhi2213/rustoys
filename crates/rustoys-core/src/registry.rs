@@ -59,7 +59,7 @@ pub fn parse_options<T: serde::de::DeserializeOwned + Default>(options: Value) -
     serde_json::from_value(options).map_err(|e| ToolError::InvalidInput(format!("invalid options: {e}")))
 }
 
-static TOOLS: &[&dyn Tool] = &[];
+static TOOLS: &[&dyn Tool] = &[&crate::tools::json_format::JsonFormat];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
     TOOLS
