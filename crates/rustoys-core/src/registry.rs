@@ -102,9 +102,14 @@ mod tests {
     }
 
     #[test]
-    fn all_existing_tools_require_input() {
-        for tool in all_tools() {
-            assert!(tool.meta().requires_input, "{} 应为 requires_input=true", tool.meta().id);
+    fn input_driven_tools_require_input() {
+        const INPUT_TOOLS: &[&str] = &[
+            "json-format", "json-yaml", "timestamp", "number-base", "cron-parse",
+            "case-convert", "sql-format", "xml-format", "base64-text", "url-codec",
+            "html-entity", "jwt-decode", "gzip",
+        ];
+        for id in INPUT_TOOLS {
+            assert!(find_tool(id).unwrap().meta().requires_input, "{id} 应为 requires_input=true");
         }
     }
 }
