@@ -48,6 +48,17 @@ pub trait Tool: Sync {
     fn run(&self, input: ToolInput) -> Result<ToolOutput, ToolError>;
 }
 
+/// Parse tool options into a typed struct.
+///
+/// `Null` options fall back to `T::default()`; wrongly typed fields produce
+/// an `InvalidInput` error instead of being silently ignored.
+pub fn parse_options<T: serde::de::DeserializeOwned + Default>(options: Value) -> Result<T, ToolError> {
+    if options.is_null() {
+        return Ok(T::default());
+    }
+    serde_json::from_value(options).map_err(|e| ToolError::InvalidInput(format!("invalid options: {e}")))
+}
+
 static TOOLS: &[&dyn Tool] = &[];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
