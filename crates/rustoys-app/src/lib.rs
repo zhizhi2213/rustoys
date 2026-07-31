@@ -26,21 +26,25 @@ pub fn run() {
         ])
         .on_window_event(|window, event| {
             if let WindowEvent::Destroyed = event {
-                tray::on_window_destroyed(&window.app_handle().clone());
+                tray::on_window_destroyed(window.app_handle());
             }
         })
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 
-    app.run(|app_handle, event| {
-        if let RunEvent::ExitRequested { code, api, .. } = event {
+    app.run(|app_handle, event| match event {
+        RunEvent::ExitRequested {
+            code: None, api, ..
+        } => {
             let Ok(path) = commands::settings_path(app_handle) else {
                 return;
             };
             let settings = settings::load(&path);
-            if code.is_none() && settings.background_resident {
+            if settings.background_resident {
                 api.prevent_exit();
             }
         }
+        RunEvent::Reopen { .. } => tray::show_main_window(app_handle),
+        _ => {}
     });
 }

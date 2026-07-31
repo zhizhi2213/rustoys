@@ -3,32 +3,36 @@ use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager};
 
 pub fn show_main_window(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.show();
         let _ = win.set_focus();
     } else {
-        let config = app
+        let Some(config) = app
             .config()
             .app
             .windows
-            .first()
-            .cloned()
-            .expect("main window config missing");
-        match tauri::WebviewWindowBuilder::from_config(app, &config) {
-            Ok(builder) => {
-                if let Err(e) = builder.build() {
-                    log::error!("failed to rebuild main window: {e}");
-                    return;
+            .iter()
+            .find(|w| w.label == "main")
+        else {
+            log::error!("main window config missing");
+            return;
+        };
+        match tauri::WebviewWindowBuilder::from_config(app, config) {
+            Ok(builder) => match builder.build() {
+                Ok(win) => {
+                    let _ = win.set_focus();
                 }
-            }
+                Err(e) => {
+                    log::error!("failed to rebuild main window: {e}");
+                }
+            },
             Err(e) => {
                 log::error!("invalid main window config: {e}");
-                return;
             }
         }
     }
-    #[cfg(target_os = "macos")]
-    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
 }
 
 /// 预留给后续全局快捷键/托盘图标点击切换窗口使用。
