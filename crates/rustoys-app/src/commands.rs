@@ -6,7 +6,7 @@ pub fn list_tools() -> Vec<ToolMeta> {
 }
 
 #[tauri::command]
-pub fn invoke_tool(tool_id: String, input: ToolInput) -> Result<ToolOutput, ToolError> {
+pub async fn invoke_tool(tool_id: String, input: ToolInput) -> Result<ToolOutput, ToolError> {
     let tool = registry::find_tool(&tool_id)
         .ok_or_else(|| ToolError::Internal(format!("unknown tool: {tool_id}")))?;
     tool.run(input)

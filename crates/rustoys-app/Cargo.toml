@@ -1,10 +1,9 @@
 [package]
 name = "rustoys-app"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
-license = ""
-repository = ""
+description = "A macOS developer toolbox (DevToys-style), built with Tauri 2"
+authors = ["zhizhi2213"]
+repository = "https://github.com/zhizhi2213/rustoys"
 edition = "2021"
 rust-version = "1.77.2"
 
