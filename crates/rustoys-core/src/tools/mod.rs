@@ -5,6 +5,7 @@ pub mod cron_parse;
 pub mod html_entity;
 pub mod json_format;
 pub mod json_yaml;
+pub mod jwt_decode;
 pub mod number_base;
 pub mod sql_format;
 pub mod timestamp;

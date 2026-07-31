@@ -76,6 +76,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::base64_text::Base64Text,
     &crate::tools::url_codec::UrlCodec,
     &crate::tools::html_entity::HtmlEntity,
+    &crate::tools::jwt_decode::JwtDecode,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
