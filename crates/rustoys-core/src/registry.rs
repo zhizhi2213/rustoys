@@ -59,9 +59,15 @@ pub fn parse_options<T: serde::de::DeserializeOwned + Default>(options: Value) -
     serde_json::from_value(options).map_err(|e| ToolError::InvalidInput(format!("invalid options: {e}")))
 }
 
+/// 无选项工具共用的空选项类型：拒绝任何未知字段。
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct NoOptions {}
+
 static TOOLS: &[&dyn Tool] = &[
     &crate::tools::json_format::JsonFormat,
     &crate::tools::json_yaml::JsonYaml,
+    &crate::tools::timestamp::Timestamp,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
