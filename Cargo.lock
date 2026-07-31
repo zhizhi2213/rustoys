@@ -2557,6 +2557,7 @@ dependencies = [
  "chrono",
  "cron",
  "heck 0.5.0",
+ "percent-encoding",
  "quick-xml 0.38.4",
  "serde",
  "serde_json",

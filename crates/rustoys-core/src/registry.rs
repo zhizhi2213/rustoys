@@ -74,6 +74,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::sql_format::SqlFormat,
     &crate::tools::xml_format::XmlFormat,
     &crate::tools::base64_text::Base64Text,
+    &crate::tools::url_codec::UrlCodec,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {

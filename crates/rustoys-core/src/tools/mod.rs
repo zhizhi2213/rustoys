@@ -7,4 +7,5 @@ pub mod json_yaml;
 pub mod number_base;
 pub mod sql_format;
 pub mod timestamp;
+pub mod url_codec;
 pub mod xml_format;
