@@ -40,6 +40,15 @@ fn rejects_wrongly_typed_option() {
 }
 
 #[test]
+fn rejects_unknown_option_key() {
+    let err = JsonFormat.run(input("[1]", json!({"minfy": true}))).unwrap_err();
+    match err {
+        ToolError::InvalidInput(msg) => assert!(msg.contains("invalid options"), "msg: {msg}"),
+        other => panic!("expected InvalidInput, got {other:?}"),
+    }
+}
+
+#[test]
 fn reports_error_position_for_invalid_json() {
     let err = JsonFormat.run(input("{ \"a\": }", json!({}))).unwrap_err();
     match err {

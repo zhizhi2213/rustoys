@@ -4,7 +4,7 @@ use serde::Deserialize;
 pub struct JsonFormat;
 
 #[derive(Debug, Default, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 struct Options {
     minify: bool,
 }
