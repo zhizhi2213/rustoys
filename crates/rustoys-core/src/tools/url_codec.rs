@@ -24,6 +24,7 @@ impl Tool for UrlCodec {
             name: "URL 编解码",
             category: Category::Codec,
             description: "URL 百分号编码与解码",
+            requires_input: true,
         }
     }
 

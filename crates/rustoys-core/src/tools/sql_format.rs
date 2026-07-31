@@ -45,6 +45,7 @@ impl Tool for SqlFormat {
             name: "SQL 格式化",
             category: Category::Formatter,
             description: "格式化 SQL 语句",
+            requires_input: true,
         }
     }
 

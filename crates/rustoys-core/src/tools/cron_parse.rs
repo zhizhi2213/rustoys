@@ -109,6 +109,7 @@ impl Tool for CronParse {
             name: "Cron 解析",
             category: Category::Converter,
             description: "解析 cron 表达式并列出接下来的运行时间",
+            requires_input: true,
         }
     }
 

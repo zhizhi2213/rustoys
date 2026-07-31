@@ -25,6 +25,7 @@ impl Tool for HtmlEntity {
             name: "HTML 实体",
             category: Category::Codec,
             description: "HTML 实体转义与反转义",
+            requires_input: true,
         }
     }
 

@@ -12,6 +12,7 @@ impl Tool for CaseConvert {
             name: "命名风格转换",
             category: Category::Converter,
             description: "camelCase/snake_case/kebab-case 等命名风格互转",
+            requires_input: true,
         }
     }
 

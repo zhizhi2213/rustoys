@@ -28,6 +28,7 @@ impl Tool for NumberBase {
             name: "进制转换",
             category: Category::Converter,
             description: "2/8/10/16 进制互转",
+            requires_input: true,
         }
     }
 

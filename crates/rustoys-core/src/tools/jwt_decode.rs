@@ -20,6 +20,7 @@ impl Tool for JwtDecode {
             name: "JWT 解析",
             category: Category::Codec,
             description: "解析 JWT 的 Header 与 Payload（不验证签名）",
+            requires_input: true,
         }
     }
 

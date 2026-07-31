@@ -27,6 +27,7 @@ impl Tool for Base64Text {
             name: "Base64 文本",
             category: Category::Codec,
             description: "文本与 Base64 互相转换",
+            requires_input: true,
         }
     }
 

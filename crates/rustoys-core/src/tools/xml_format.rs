@@ -68,6 +68,7 @@ impl Tool for XmlFormat {
             name: "XML 格式化",
             category: Category::Formatter,
             description: "格式化或压缩 XML",
+            requires_input: true,
         }
     }
 

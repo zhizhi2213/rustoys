@@ -25,6 +25,7 @@ impl Tool for Gzip {
             name: "GZip 压缩/解压",
             category: Category::Codec,
             description: "文本 GZip 压缩（Base64 输出）与解压",
+            requires_input: true,
         }
     }
 

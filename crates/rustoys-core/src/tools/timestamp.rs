@@ -56,6 +56,7 @@ impl Tool for Timestamp {
             name: "时间戳转换",
             category: Category::Converter,
             description: "Unix 时间戳与日期互转",
+            requires_input: true,
         }
     }
 

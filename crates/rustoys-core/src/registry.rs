@@ -24,11 +24,13 @@ pub enum Category {
 }
 
 #[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ToolMeta {
     pub id: &'static str,
     pub name: &'static str,
     pub category: Category,
     pub description: &'static str,
+    pub requires_input: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -86,4 +88,23 @@ pub fn all_tools() -> &'static [&'static dyn Tool] {
 
 pub fn find_tool(id: &str) -> Option<&'static dyn Tool> {
     all_tools().iter().copied().find(|t| t.meta().id == id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tool_meta_serializes_requires_input_as_camel_case() {
+        let meta = find_tool("json-format").unwrap().meta();
+        let v = serde_json::to_value(&meta).unwrap();
+        assert_eq!(v["requiresInput"], serde_json::Value::Bool(true));
+    }
+
+    #[test]
+    fn all_existing_tools_require_input() {
+        for tool in all_tools() {
+            assert!(tool.meta().requires_input, "{} 应为 requires_input=true", tool.meta().id);
+        }
+    }
 }

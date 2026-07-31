@@ -16,6 +16,7 @@ impl Tool for JsonYaml {
             name: "JSON ⇄ YAML",
             category: Category::Converter,
             description: "JSON 与 YAML 互相转换",
+            requires_input: true,
         }
     }
 

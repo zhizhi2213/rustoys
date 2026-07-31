@@ -16,6 +16,7 @@ impl Tool for JsonFormat {
             name: "JSON 格式化",
             category: Category::Formatter,
             description: "格式化或压缩 JSON",
+            requires_input: true,
         }
     }
 
