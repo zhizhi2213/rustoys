@@ -72,6 +72,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::cron_parse::CronParse,
     &crate::tools::case_convert::CaseConvert,
     &crate::tools::sql_format::SqlFormat,
+    &crate::tools::xml_format::XmlFormat,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
