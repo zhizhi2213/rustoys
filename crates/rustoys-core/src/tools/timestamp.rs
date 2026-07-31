@@ -23,7 +23,7 @@ fn parse(text: &str) -> Result<DateTime<Utc>, ToolError> {
         let n: i64 = s
             .parse()
             .map_err(|_| ToolError::InvalidInput("时间戳超出 i64 范围".into()))?;
-        let dt = if n.abs() >= 1_000_000_000_000 {
+        let dt = if n.unsigned_abs() >= 1_000_000_000_000 {
             DateTime::from_timestamp_millis(n)
         } else {
             DateTime::from_timestamp(n, 0)

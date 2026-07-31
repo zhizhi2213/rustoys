@@ -51,3 +51,33 @@ fn out_of_range_is_invalid_input() {
     let err = run("99999999999999999").unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
 }
+
+#[test]
+fn i64_min_does_not_panic() {
+    let err = run("-9223372036854775808").unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn local_datetime_format_parses() {
+    let out = run("2023-11-14 22:13:20").unwrap();
+    assert!(out.contains("Unix 秒: "));
+}
+
+#[test]
+fn date_only_format_parses() {
+    let out = run("2023-11-14").unwrap();
+    assert!(out.contains("Unix 秒: "));
+}
+
+#[test]
+fn threshold_below_is_seconds() {
+    let out = run("999999999999").unwrap();
+    assert!(out.contains("Unix 秒: 999999999999"));
+}
+
+#[test]
+fn threshold_at_is_milliseconds() {
+    let out = run("1000000000000").unwrap();
+    assert!(out.contains("Unix 秒: 1000000000"));
+}
