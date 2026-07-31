@@ -38,3 +38,28 @@ fn mismatched_tag_is_invalid_input() {
     let err = run("<a><b></a>", serde_json::Value::Null).unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
 }
+
+#[test]
+fn entity_spacing_preserved() {
+    let out = run("<a>Tom &amp; Jerry</a>", serde_json::Value::Null).unwrap();
+    assert!(out.contains("Tom &amp; Jerry"));
+}
+
+#[test]
+fn unclosed_tag_is_invalid_input() {
+    let err = run("<a><b>", serde_json::Value::Null).unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn deeply_nested_rejected() {
+    let input = "<a>".repeat(10_000);
+    let err = run(&input, serde_json::Value::Null).unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn cdata_preserved() {
+    let out = run("<a><![CDATA[x < y]]></a>", serde_json::Value::Null).unwrap();
+    assert!(out.contains("<![CDATA[x < y]]>"));
+}
