@@ -4,6 +4,7 @@
   import { appState, persist } from "../state.svelte";
   import { TOOL_OPTIONS, defaultOptions } from "../toolOptions";
   import { debounce, type ToolMeta } from "../utils";
+  import TimestampNow from "./TimestampNow.svelte";
 
   let { tool }: { tool: ToolMeta } = $props();
 
@@ -55,6 +56,10 @@
   <h1>{tool.name}</h1>
   <p>{tool.description}</p>
 </header>
+
+{#if tool.id === "timestamp"}
+  <TimestampNow />
+{/if}
 
 {#if specs.length > 0}
   <div class="options">
