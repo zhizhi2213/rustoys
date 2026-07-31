@@ -19,6 +19,71 @@ fn five_field_gets_seconds_prepended() {
     assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 7, 31, 0, 30, 0).unwrap());
 }
 
+// crontab 星期语义: 0=周日, 1=周一 … 6=周六, 7=周日。
+// 2026-07-31 为周五。
+
+#[test]
+fn five_field_dow_one_is_monday() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 1", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 3, 9, 0, 0).unwrap()); // 周一
+}
+
+#[test]
+fn five_field_dow_zero_is_sunday() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 0", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 2, 9, 0, 0).unwrap()); // 周日
+}
+
+#[test]
+fn five_field_dow_seven_is_sunday() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 7", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 2, 9, 0, 0).unwrap()); // 周日
+}
+
+#[test]
+fn five_field_dow_range_weekdays() {
+    // 2026-08-01 为周六，1-5（周一至周五）下一次触发应为周一。
+    let from = Utc.with_ymd_and_hms(2026, 8, 1, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 1-5", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 3, 9, 0, 0).unwrap()); // 周一
+}
+
+#[test]
+fn five_field_dow_list_weekend() {
+    // 2026-08-05 为周三，0,6（周日、周六）下一次触发应为周六。
+    let from = Utc.with_ymd_and_hms(2026, 8, 5, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 0,6", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 8, 9, 0, 0).unwrap()); // 周六
+}
+
+#[test]
+fn five_field_dow_step_divisor_untouched() {
+    // `*/2` 中的 2 是步长而非星期值，不应被重映射。
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * */2", from, 1).unwrap();
+    assert!(!runs.is_empty());
+}
+
+#[test]
+fn five_field_named_dow_untouched() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * MON", from, 1).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 3, 9, 0, 0).unwrap()); // 周一
+}
+
+#[test]
+fn invalid_five_field_error_mentions_original_expr() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let err = upcoming("61 9 * * 1", from, 1).unwrap_err();
+    match err {
+        ToolError::InvalidInput(msg) => assert!(msg.contains("61 9 * * 1"), "错误信息应包含原始表达式: {msg}"),
+        other => panic!("期望 InvalidInput，实际 {other:?}"),
+    }
+}
+
 #[test]
 fn invalid_expression_error() {
     let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();

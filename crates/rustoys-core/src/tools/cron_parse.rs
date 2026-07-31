@@ -25,9 +25,47 @@ pub fn upcoming<Tz: chrono::TimeZone>(
             "cron 表达式应为 5-7 个字段，实际 {fields} 个"
         )));
     }
-    let normalized = if fields == 5 { format!("0 {expr}") } else { expr.to_string() };
-    let schedule = Schedule::from_str(&normalized).map_err(|e| ToolError::InvalidInput(e.to_string()))?;
+    let normalized = if fields == 5 {
+        // 仅 5 字段视为 crontab 惯例；6/7 字段视为 cron crate（Quartz）原生格式，不做转换。
+        let parts: Vec<&str> = expr.split_whitespace().collect();
+        format!("0 {} {} {} {} {}", parts[0], parts[1], parts[2], parts[3], remap_dow(parts[4]))
+    } else {
+        expr.to_string()
+    };
+    let schedule = Schedule::from_str(&normalized)
+        .map_err(|e| ToolError::InvalidInput(format!("cron 表达式无效: {expr}\n{e}")))?;
     Ok(schedule.after(&from).take(n).collect())
+}
+
+/// 将星期字段的数字从 crontab 语义（0/7=周日，1=周一…6=周六）转为星期名。
+///
+/// cron crate 采用 Quartz 语义（1=周日…7=周六，拒绝 0），直接透传数字会导致
+/// `0 9 * * 1` 落在周日、`0 9 * * 0` 报错；星期名在两种语义下含义一致，故以名代数。
+fn remap_dow(field: &str) -> String {
+    const NAMES: [&str; 8] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+    field
+        .split(',')
+        .map(|part| {
+            // `/` 之后是步长分母而非星期值，保持原样。
+            let (value, step) = match part.split_once('/') {
+                Some((v, s)) => (v, Some(s)),
+                None => (part, None),
+            };
+            // 星期值只有单个数字 0-7（多位数字本就非法，交给库报错）；名字与 `*`/`?` 不含数字。
+            let mapped: String = value
+                .chars()
+                .map(|c| match c.to_digit(10) {
+                    Some(d) if d <= 7 => NAMES[d as usize].to_string(),
+                    _ => c.to_string(),
+                })
+                .collect();
+            match step {
+                Some(s) => format!("{mapped}/{s}"),
+                None => mapped,
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 impl Tool for CronParse {
