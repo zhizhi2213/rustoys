@@ -62,9 +62,63 @@ fn five_field_dow_list_weekend() {
 #[test]
 fn five_field_dow_step_divisor_untouched() {
     // `*/2` 中的 2 是步长而非星期值，不应被重映射。
+    // cron 0.15 的 `*` 从 1=SUN 起步，`*/2` 恰与 crontab 的 0,2,4,6（日、二、四、六）一致。
     let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
-    let runs = upcoming("0 9 * * */2", from, 1).unwrap();
-    assert!(!runs.is_empty());
+    let runs = upcoming("0 9 * * */2", from, 4).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 1, 9, 0, 0).unwrap()); // 周六
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 2, 9, 0, 0).unwrap()); // 周日
+    assert_eq!(runs[2], Utc.with_ymd_and_hms(2026, 8, 4, 9, 0, 0).unwrap()); // 周二
+    assert_eq!(runs[3], Utc.with_ymd_and_hms(2026, 8, 6, 9, 0, 0).unwrap()); // 周四
+}
+
+#[test]
+fn five_field_dow_range_zero_to_seven_is_every_day() {
+    // crontab 的 0-7 覆盖所有星期，不应被误映射为 SUN-SUN（仅周日）。
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 0-7", from, 2).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 7, 31, 9, 0, 0).unwrap()); // 周五
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 1, 9, 0, 0).unwrap()); // 周六（连续两天）
+}
+
+#[test]
+fn five_field_dow_range_ending_in_seven() {
+    // 2026-08-03 为周一，5-7（周五至周日）接下来应为周五、周六、周日。
+    let from = Utc.with_ymd_and_hms(2026, 8, 3, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 5-7", from, 3).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 7, 9, 0, 0).unwrap()); // 周五
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 8, 9, 0, 0).unwrap()); // 周六
+    assert_eq!(runs[2], Utc.with_ymd_and_hms(2026, 8, 9, 9, 0, 0).unwrap()); // 周日
+}
+
+#[test]
+fn five_field_dow_range_weekend_six_to_seven() {
+    // 2026-08-05 为周三，6-7（周六、周日）接下来应为周六、周日。
+    let from = Utc.with_ymd_and_hms(2026, 8, 5, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 6-7", from, 2).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 8, 9, 0, 0).unwrap()); // 周六
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 9, 9, 0, 0).unwrap()); // 周日
+}
+
+#[test]
+fn five_field_dow_range_zero_to_seven_with_step() {
+    // 0-7/2 = 0,2,4,6 = 周日、周二、周四、周六。
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 0-7/2", from, 4).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 1, 9, 0, 0).unwrap()); // 周六
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 2, 9, 0, 0).unwrap()); // 周日
+    assert_eq!(runs[2], Utc.with_ymd_and_hms(2026, 8, 4, 9, 0, 0).unwrap()); // 周二
+    assert_eq!(runs[3], Utc.with_ymd_and_hms(2026, 8, 6, 9, 0, 0).unwrap()); // 周四
+}
+
+#[test]
+fn five_field_dow_list_with_range_ending_in_seven() {
+    // 2026-08-04 为周二，1,5-7（周一、周五至周日）接下来应为周五、周六、周日、周一。
+    let from = Utc.with_ymd_and_hms(2026, 8, 4, 0, 0, 0).unwrap();
+    let runs = upcoming("0 9 * * 1,5-7", from, 4).unwrap();
+    assert_eq!(runs[0], Utc.with_ymd_and_hms(2026, 8, 7, 9, 0, 0).unwrap()); // 周五
+    assert_eq!(runs[1], Utc.with_ymd_and_hms(2026, 8, 8, 9, 0, 0).unwrap()); // 周六
+    assert_eq!(runs[2], Utc.with_ymd_and_hms(2026, 8, 9, 9, 0, 0).unwrap()); // 周日
+    assert_eq!(runs[3], Utc.with_ymd_and_hms(2026, 8, 10, 9, 0, 0).unwrap()); // 周一
 }
 
 #[test]

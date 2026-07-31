@@ -51,6 +51,12 @@ fn remap_dow(field: &str) -> String {
                 Some((v, s)) => (v, Some(s)),
                 None => (part, None),
             };
+            // `a-7`（crontab 7=周日）逐值展开为星期名列表：直接换名会得到
+            // `SUN-SUN`（0-7 被静默缩窄为仅周日）或 `FRI-SUN` 这类回绕名字区间
+            // （cron crate 拒绝解析），展开成显式列表可完全绕开这两个问题。
+            if let Some(expanded) = expand_range_ending_in_seven(value, step) {
+                return expanded;
+            }
             // 星期值只有单个数字 0-7（多位数字本就非法，交给库报错）；名字与 `*`/`?` 不含数字。
             let mapped: String = value
                 .chars()
@@ -66,6 +72,34 @@ fn remap_dow(field: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(",")
+}
+
+/// 将 `a-7`（0<=a<7，可带步长）的数字星期区间展开为去重后的星期名列表。
+///
+/// 返回 `None` 表示该 token 不属于此形态（或步长非法），交由常规换名路径处理，
+/// 无法解析的输入最终由 cron 库报错，不会 panic。
+fn expand_range_ending_in_seven(value: &str, step: Option<&str>) -> Option<String> {
+    const NAMES: [&str; 7] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    let (start, end) = value.split_once('-')?;
+    if end != "7" {
+        return None;
+    }
+    let start: u32 = start.parse().ok().filter(|&s| s < 7)?;
+    let step: u32 = match step {
+        Some(s) => s.parse().ok().filter(|&s| s > 0)?,
+        None => 1,
+    };
+    // 0 与 7 都是周日，按模 7 归一后去重（如 0-7 展开时首尾的 SUN 只保留一个）。
+    let mut names: Vec<&str> = Vec::new();
+    let mut day = start;
+    while day <= 7 {
+        let name = NAMES[(day % 7) as usize];
+        if !names.contains(&name) {
+            names.push(name);
+        }
+        day += step;
+    }
+    Some(names.join(","))
 }
 
 impl Tool for CronParse {
