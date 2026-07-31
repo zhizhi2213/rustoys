@@ -35,8 +35,6 @@ pub fn show_main_window(app: &AppHandle) {
     }
 }
 
-/// 预留给后续全局快捷键/托盘图标点击切换窗口使用。
-#[allow(dead_code)]
 pub fn toggle_main_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         if win.is_focused().unwrap_or(false) {

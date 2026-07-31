@@ -16,6 +16,20 @@ pub fn run() {
                 )?;
             }
             tray::setup_tray(app.handle())?;
+            {
+                use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut, ShortcutState};
+                let shortcut = Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Code::KeyD);
+                app.handle().plugin(
+                    tauri_plugin_global_shortcut::Builder::new()
+                        .with_shortcut(shortcut)?
+                        .with_handler(move |app, sc, event| {
+                            if event.state() == ShortcutState::Pressed && sc == &shortcut {
+                                tray::toggle_main_window(app);
+                            }
+                        })
+                        .build(),
+                )?;
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
