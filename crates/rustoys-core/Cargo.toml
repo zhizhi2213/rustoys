@@ -21,3 +21,4 @@ sha1 = "0.10"
 sha2 = "0.10"
 sqlformat = "0.3"
 thiserror = "2"
+uuid = { version = "1", features = ["v4", "v7"] }

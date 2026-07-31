@@ -81,6 +81,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::jwt_decode::JwtDecode,
     &crate::tools::gzip::Gzip,
     &crate::tools::hash::Hash,
+    &crate::tools::uuid_gen::UuidGen,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {
