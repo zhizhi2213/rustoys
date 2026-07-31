@@ -1,32 +1,33 @@
 <script lang="ts">
-  import { invoke } from "@tauri-apps/api/core";
+  import { onMount } from "svelte";
+  import Sidebar from "./lib/components/Sidebar.svelte";
+  import { appState, loadTools } from "./lib/state.svelte";
 
-  let input = $state("");
-  let output = $state("");
-  let error = $state("");
+  onMount(loadTools);
 
-  async function format() {
-    error = "";
-    output = "";
-    try {
-      const res = await invoke<{ text: string }>("invoke_tool", {
-        toolId: "json-format",
-        input: { text: input, options: {} },
-      });
-      output = res.text;
-    } catch (e) {
-      const err = e as { kind?: string; message?: string };
-      error = err.message ?? String(e);
-    }
-  }
+  const selectedTool = $derived(appState.tools.find((t) => t.id === appState.selectedToolId));
 </script>
 
-<main>
-  <h1>JSON 格式化</h1>
-  <div class="panes">
-    <textarea bind:value={input} placeholder="粘贴 JSON"></textarea>
-    <textarea readonly value={output} placeholder="输出"></textarea>
-  </div>
-  <button onclick={format}>格式化</button>
-  {#if error}<p class="error">{error}</p>{/if}
-</main>
+<div class="layout">
+  <Sidebar />
+  <section class="content">
+    {#if selectedTool}
+      <h1>{selectedTool.name}</h1>
+      <p>{selectedTool.description}</p>
+    {/if}
+  </section>
+</div>
+
+<style>
+  .layout {
+    display: flex;
+    height: 100vh;
+  }
+  .content {
+    flex: 1;
+    padding: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+</style>
