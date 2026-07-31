@@ -42,3 +42,19 @@ fn run_end_to_end_lists_five() {
     assert!(out.starts_with("表达式: 0 0 12 * * *"));
     assert_eq!(out.lines().count(), 7); // 表达式 + 标题 + 5 次时间
 }
+
+#[test]
+fn never_firing_returns_empty() {
+    let from = Utc.with_ymd_and_hms(2026, 7, 31, 0, 0, 0).unwrap();
+    let runs = upcoming("0 0 0 30 2 *", from, 5).unwrap();
+    assert!(runs.is_empty());
+}
+
+#[test]
+fn never_firing_run_shows_hint() {
+    let out = CronParse
+        .run(ToolInput { text: "0 0 0 30 2 *".into(), options: serde_json::Value::Null })
+        .unwrap()
+        .text;
+    assert!(out.contains("不会触发"));
+}
