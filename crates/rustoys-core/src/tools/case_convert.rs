@@ -21,6 +21,9 @@ impl Tool for CaseConvert {
         if s.is_empty() {
             return Err(ToolError::InvalidInput("输入为空".into()));
         }
+        if s.to_snake_case().is_empty() {
+            return Err(ToolError::InvalidInput("输入不含可转换的字母或数字".into()));
+        }
         Ok(ToolOutput {
             text: format!(
                 "camelCase: {}\nPascalCase: {}\nsnake_case: {}\nSCREAMING_SNAKE: {}\nkebab-case: {}\nTitle Case: {}",

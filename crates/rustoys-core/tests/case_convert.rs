@@ -45,3 +45,21 @@ fn empty_is_invalid_input() {
     let err = run("   ").unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
 }
+
+#[test]
+fn symbols_only_is_invalid_input() {
+    let err = run("!!! ---").unwrap_err();
+    assert!(matches!(err, ToolError::InvalidInput(_)));
+}
+
+#[test]
+fn multiline_treated_as_single_phrase() {
+    let out = run("hello world\nfoo bar").unwrap();
+    assert!(out.contains("camelCase: helloWorldFooBar"));
+}
+
+#[test]
+fn digits_mixed_with_words() {
+    let out = run("user2 name").unwrap();
+    assert!(out.contains("snake_case: user2_name"));
+}
