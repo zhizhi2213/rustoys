@@ -1,0 +1,40 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.panes {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+}
+
+.panes textarea {
+  flex: 1;
+  resize: none;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 13px;
+  padding: 8px;
+}
+
+button {
+  align-self: flex-start;
+}
+
+.error {
+  color: #ff3b30;
+  margin: 0;
+}
