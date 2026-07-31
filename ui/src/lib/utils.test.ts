@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CATEGORY_LABELS, debounce, filterTools, groupByCategory, type ToolMeta } from "./utils";
+import { CATEGORY_LABELS, debounce, filterTools, formatTimestamp, groupByCategory, type ToolMeta } from "./utils";
 
 const tools: ToolMeta[] = [
   { id: "json-format", name: "JSON 格式化", category: "formatter", description: "格式化或压缩 JSON" },
@@ -39,5 +39,20 @@ describe("debounce", () => {
     vi.advanceTimersByTime(1);
     expect(fn).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+});
+
+describe("formatTimestamp", () => {
+  it("floors to seconds in s mode", () => {
+    expect(formatTimestamp(1753948800999, "s")).toBe("1753948800");
+  });
+  it("returns milliseconds verbatim in ms mode", () => {
+    expect(formatTimestamp(1753948800999, "ms")).toBe("1753948800999");
+  });
+  it("handles zero", () => {
+    expect(formatTimestamp(0, "s")).toBe("0");
+  });
+  it("floors negative values toward minus infinity", () => {
+    expect(formatTimestamp(-1500, "s")).toBe("-2");
   });
 });

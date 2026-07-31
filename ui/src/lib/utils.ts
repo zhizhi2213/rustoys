@@ -47,3 +47,7 @@ export function groupByCategory(tools: ToolMeta[]): [string, ToolMeta[]][] {
   }
   return order.filter((c) => groups.has(c)).map((c) => [c, groups.get(c)!]);
 }
+
+export function formatTimestamp(ms: number, unit: "s" | "ms"): string {
+  return unit === "s" ? String(Math.floor(ms / 1000)) : String(ms);
+}
