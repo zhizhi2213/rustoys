@@ -46,6 +46,24 @@ fn decode_url_safe() {
 }
 
 #[test]
+fn decode_unpadded_standard() {
+    let out = run("aGVsbG8", json!({"decode": true})).unwrap();
+    assert_eq!(out, "hello");
+}
+
+#[test]
+fn decode_padded_url_safe() {
+    let out = run("aGVsbG8=", json!({"decode": true, "urlSafe": true})).unwrap();
+    assert_eq!(out, "hello");
+}
+
+#[test]
+fn decode_ignores_tabs_and_crlf() {
+    let out = run("aGV\ts\r\nbG8=", json!({"decode": true})).unwrap();
+    assert_eq!(out, "hello");
+}
+
+#[test]
 fn decode_invalid_base64_is_invalid_input() {
     let err = run("!!!", json!({"decode": true})).unwrap_err();
     assert!(matches!(err, ToolError::InvalidInput(_)));
