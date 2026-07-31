@@ -1,4 +1,5 @@
-mod commands;
+pub mod commands;
+pub mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -15,7 +16,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::list_tools,
-            commands::invoke_tool
+            commands::invoke_tool,
+            commands::get_settings,
+            commands::set_settings
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
