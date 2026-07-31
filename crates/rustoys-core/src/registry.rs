@@ -73,6 +73,7 @@ static TOOLS: &[&dyn Tool] = &[
     &crate::tools::case_convert::CaseConvert,
     &crate::tools::sql_format::SqlFormat,
     &crate::tools::xml_format::XmlFormat,
+    &crate::tools::base64_text::Base64Text,
 ];
 
 pub fn all_tools() -> &'static [&'static dyn Tool] {

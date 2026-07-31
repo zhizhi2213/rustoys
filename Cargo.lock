@@ -2553,6 +2553,7 @@ dependencies = [
 name = "rustoys-core"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "chrono",
  "cron",
  "heck 0.5.0",
