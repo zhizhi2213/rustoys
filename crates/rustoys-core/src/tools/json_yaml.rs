@@ -22,13 +22,13 @@ impl Tool for JsonYaml {
     fn run(&self, input: ToolInput) -> Result<ToolOutput, ToolError> {
         let opts: Options = crate::registry::parse_options(input.options)?;
         let text = if opts.yaml_to_json {
-            let value: serde_json::Value = serde_yaml::from_str(&input.text)
+            let value: serde_json::Value = serde_norway::from_str(&input.text)
                 .map_err(|e| ToolError::InvalidInput(e.to_string()))?;
             serde_json::to_string_pretty(&value).map_err(|e| ToolError::Internal(e.to_string()))?
         } else {
             let value: serde_json::Value = serde_json::from_str(&input.text)
                 .map_err(|e| ToolError::InvalidInput(e.to_string()))?;
-            serde_yaml::to_string(&value).map_err(|e| ToolError::Internal(e.to_string()))?
+            serde_norway::to_string(&value).map_err(|e| ToolError::Internal(e.to_string()))?
         };
         Ok(ToolOutput { text })
     }
