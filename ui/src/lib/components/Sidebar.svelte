@@ -1,6 +1,7 @@
 <script lang="ts">
   import { appState, selectTool } from "../state.svelte";
   import { CATEGORY_LABELS, filterTools, groupByCategory } from "../utils";
+  import SettingsPanel from "./SettingsPanel.svelte";
 
   let query = $state("");
   const groups = $derived(groupByCategory(filterTools(appState.tools, query)));
@@ -24,6 +25,7 @@
       </div>
     {/each}
   </nav>
+  <SettingsPanel />
 </aside>
 
 <style>
